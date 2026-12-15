@@ -1,0 +1,6 @@
+{
+  "name": "Kinetic Button Lab",
+  "description": "Interactive showcase of 20 polished button animations, hover states, spring physics, and post-click interactions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
