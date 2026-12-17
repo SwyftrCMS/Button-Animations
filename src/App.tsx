@@ -27,8 +27,9 @@ import {
   Btn20ShredPurge,
 } from './components/ButtonsPartTwo';
 import { FormModalShowcase } from './components/FormModalShowcase';
+import { ButtonVariationsShowcase } from './components/ButtonVariationsShowcase';
 
-type ActivePage = 'buttons' | 'forms';
+type ActivePage = 'buttons' | 'forms' | 'variations';
 
 interface SpecimenItem {
   id: string;
@@ -167,7 +168,9 @@ interface FireRecord {
 
 function getInitialPage(): ActivePage {
   if (typeof window === 'undefined') return 'buttons';
-  return window.location.hash === '#forms' ? 'forms' : 'buttons';
+  if (window.location.hash === '#forms') return 'forms';
+  if (window.location.hash === '#variations') return 'variations';
+  return 'buttons';
 }
 
 export default function App() {
@@ -183,10 +186,14 @@ export default function App() {
   const [records, setRecords] = useState<Record<string, FireRecord>>({});
   const [formActionCount, setFormActionCount] = useState(0);
   const [formResetSignal, setFormResetSignal] = useState(0);
+  const [variationActionCount, setVariationActionCount] = useState(0);
+  const [variationResetSignal, setVariationResetSignal] = useState(0);
 
   useEffect(() => {
     const onHashChange = () => {
-      setPage(window.location.hash === '#forms' ? 'forms' : 'buttons');
+      if (window.location.hash === '#forms') setPage('forms');
+      else if (window.location.hash === '#variations') setPage('variations');
+      else setPage('buttons');
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
@@ -225,18 +232,30 @@ export default function App() {
     setFormActionCount((c) => c + 1);
   }, []);
 
+  const handleVariationAction = useCallback(() => {
+    setVariationActionCount((c) => c + 1);
+  }, []);
+
   const totalButtonActions = Object.values(records).reduce(
     (sum, item) => sum + item.count,
     0,
   );
-  const activeCount = page === 'buttons' ? totalButtonActions : formActionCount;
+  const activeCount =
+    page === 'buttons'
+      ? totalButtonActions
+      : page === 'forms'
+        ? formActionCount
+        : variationActionCount;
 
   const resetCounts = () => {
     if (page === 'buttons') {
       setRecords({});
-    } else {
+    } else if (page === 'forms') {
       setFormActionCount(0);
       setFormResetSignal((s) => s + 1);
+    } else {
+      setVariationActionCount(0);
+      setVariationResetSignal((s) => s + 1);
     }
   };
 
@@ -290,6 +309,26 @@ export default function App() {
           >
             <span>Form Modals (20)</span>
             {page === 'forms' && (
+              <motion.span
+                layoutId="top-nav-underline"
+                transition={{ type: 'spring', stiffness: 480, damping: 34 }}
+                className="absolute inset-x-0 -bottom-[17px] h-[2px] bg-zinc-900 dark:bg-zinc-100"
+              />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigateTo('variations')}
+            aria-current={page === 'variations' ? 'page' : undefined}
+            className={`relative py-1.5 text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-zinc-100 rounded-sm ${
+              page === 'variations'
+                ? 'text-zinc-900 dark:text-zinc-100'
+                : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+            }`}
+          >
+            <span>Variations (15)</span>
+            {page === 'variations' && (
               <motion.span
                 layoutId="top-nav-underline"
                 transition={{ type: 'spring', stiffness: 480, damping: 34 }}
@@ -382,10 +421,15 @@ export default function App() {
               );
             })}
           </div>
-        ) : (
+        ) : page === 'forms' ? (
           <FormModalShowcase
             resetSignal={formResetSignal}
             onActionRecorded={handleFormAction}
+          />
+        ) : (
+          <ButtonVariationsShowcase
+            resetSignal={variationResetSignal}
+            onActionRecorded={handleVariationAction}
           />
         )}
       </main>
